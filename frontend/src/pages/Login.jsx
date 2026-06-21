@@ -109,16 +109,6 @@ const Login = () => {
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
-
-          {/* Seed hint box */}
-          <div className="mt-5 p-3 bg-mint/50 dark:bg-forest/10 rounded-xl text-left border border-forest/10">
-            <div className="text-[10px] font-bold text-forest dark:text-sage uppercase tracking-wider">Demo Credentials</div>
-            <div className="text-xs text-slate-500 dark:text-slate-450 mt-0.5">
-              Email: <code className="font-semibold select-all text-slate-700 dark:text-slate-300">eco@carbonwise.ai</code><br/>
-              Password: <code className="font-semibold select-all text-slate-700 dark:text-slate-300">password123</code>
-            </div>
-          </div>
-
         </div>
 
         {/* Redirect */}
