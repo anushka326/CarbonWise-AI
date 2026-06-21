@@ -560,6 +560,54 @@ const CalculatorPage = () => {
                   })()}
                 </div>
 
+                {/* Carbon Footprint Breakdown Explanation Card */}
+                <div className="glass-card p-6 space-y-4">
+                  <div className="flex items-center space-x-2 border-b border-slate-100 dark:border-[#223026] pb-1.5 text-left">
+                    <Sparkles className="w-5 h-5 text-forest dark:text-sage" />
+                    <h3 className="text-sm font-semibold tracking-tight">Carbon Footprint Breakdown Math</h3>
+                  </div>
+                  <div className="text-xs space-y-2.5 font-light text-slate-600 dark:text-slate-350">
+                    <p className="leading-relaxed">
+                      Below is the transparent calculation breakdown of your logged day's footprint, showing exactly how your inputs are multiplied by standard emission factors:
+                    </p>
+                    <div className="space-y-2 font-mono text-[10px] bg-slate-50 dark:bg-black/25 p-3.5 rounded-xl border border-slate-100 dark:border-[#223026] text-left">
+                      <div className="flex justify-between flex-wrap gap-y-1">
+                        <span className="font-semibold text-forest dark:text-sage">🚗 Transport:</span>
+                        <span>
+                          {results.log.carKm} km car × 0.21 + {results.log.busKm} km bus × 0.08 = <strong className="text-slate-805 dark:text-white">{(results.log.transportEmission).toFixed(2)} kg CO₂</strong>
+                        </span>
+                      </div>
+                      <div className="flex justify-between flex-wrap gap-y-1 border-t border-slate-100/50 dark:border-white/5 pt-1.5 mt-1.5">
+                        <span className="font-semibold text-forest dark:text-sage">💡 Electricity & AC:</span>
+                        <span>
+                          {results.log.electricityKwh} kWh × 0.82 + {results.log.acHours} hrs AC × 1.50 = <strong className="text-slate-850 dark:text-white">{(results.log.electricityEmission).toFixed(2)} kg CO₂</strong>
+                        </span>
+                      </div>
+                      <div className="flex justify-between flex-wrap gap-y-1 border-t border-slate-100/50 dark:border-white/5 pt-1.5 mt-1.5">
+                        <span className="font-semibold text-forest dark:text-sage">💧 Water:</span>
+                        <span>
+                          {results.log.waterLiters} Liters × 0.0003 = <strong className="text-slate-850 dark:text-white">{(results.log.waterEmission).toFixed(4)} kg CO₂</strong>
+                        </span>
+                      </div>
+                      <div className="flex justify-between flex-wrap gap-y-1 border-t border-slate-100/50 dark:border-white/5 pt-1.5 mt-1.5">
+                        <span className="font-semibold text-forest dark:text-sage">🍎 Diet Profile ({results.log.foodType}):</span>
+                        <span>
+                          Base factor = <strong className="text-slate-850 dark:text-white">{(results.log.foodEmission).toFixed(2)} kg CO₂</strong>
+                        </span>
+                      </div>
+                      <div className="flex justify-between flex-wrap gap-y-1 border-t border-forest/10 dark:border-sage/10 pt-2 mt-2 text-xs font-bold">
+                        <span className="text-forest dark:text-sage">Total Emissions:</span>
+                        <span className="text-slate-850 dark:text-white">
+                          {(results.log.transportEmission + results.log.electricityEmission + results.log.waterEmission + results.log.foodEmission).toFixed(3)} kg CO₂
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-[9px] text-slate-400 dark:text-slate-555 font-light mt-1.5 leading-relaxed">
+                      Emission factors used: Car: 0.21 kg/km | Bus: 0.08 kg/km | Electricity: 0.82 kg/kWh | AC: 1.50 kg/hour | Water: 0.0003 kg/Liter | Vegan: 0.8 | Veg: 1.5 | Non-Veg: 3.0
+                    </div>
+                  </div>
+                </div>
+
                 {/* Offsets suggestions */}
                 <div className="glass-card p-6 space-y-4">
                   <div className="flex items-center space-x-2 border-b border-slate-100 dark:border-[#223026] pb-1.5 text-left">
@@ -599,12 +647,45 @@ const CalculatorPage = () => {
 
               </motion.div>
             ) : (
-              <div className="glass-card p-8 text-center text-slate-400 dark:text-slate-550 flex flex-col items-center justify-center min-h-[350px] border-dashed border-2 border-slate-200 dark:border-[#223026] bg-transparent">
-                <Calculator className="w-12 h-12 stroke-1 text-slate-300 dark:text-slate-700 mb-3" />
-                <p className="text-sm font-light">No log loaded for this date.</p>
-                <p className="text-xs font-light mt-1 max-w-xs">
-                  Fill out the form and submit your daily activities to check your footprint metrics and offset options.
-                </p>
+              <div className="space-y-6">
+                <div className="glass-card p-8 text-center text-slate-400 dark:text-slate-550 flex flex-col items-center justify-center min-h-[220px] border-dashed border-2 border-slate-200 dark:border-[#223026] bg-transparent">
+                  <Calculator className="w-12 h-12 stroke-1 text-slate-300 dark:text-slate-700 mb-3" />
+                  <p className="text-sm font-light">No log loaded for this date.</p>
+                  <p className="text-xs font-light mt-1 max-w-xs">
+                    Fill out the form and submit your daily activities to check your footprint metrics and offset options.
+                  </p>
+                </div>
+
+                {/* Static Math Equations Card */}
+                <div className="glass-card p-6 space-y-4">
+                  <div className="flex items-center space-x-2 border-b border-slate-100 dark:border-[#223026] pb-1.5 text-left">
+                    <Sparkles className="w-5 h-5 text-forest dark:text-sage" />
+                    <h3 className="text-sm font-semibold tracking-tight">Carbon Calculation Methodology</h3>
+                  </div>
+                  <div className="text-xs space-y-2.5 font-light text-slate-655 dark:text-slate-350">
+                    <p className="leading-relaxed">
+                      CarbonWise AI calculates your footprint by converting your logged activity units into carbon equivalents (kg CO₂). Here is how the calculator computes your daily totals:
+                    </p>
+                    <div className="space-y-2 font-mono text-[9px] bg-slate-50 dark:bg-black/25 p-3.5 rounded-xl border border-slate-100 dark:border-[#223026] text-left">
+                      <div>
+                        <span className="font-semibold text-forest dark:text-sage">🚗 Transport Formula:</span>
+                        <div className="mt-0.5 text-slate-500">(Car km × 0.21 kg) + (Bus km × 0.08 kg)</div>
+                      </div>
+                      <div className="border-t border-slate-100/50 dark:border-white/5 pt-1.5 mt-1.5">
+                        <span className="font-semibold text-forest dark:text-sage">💡 Electricity & AC Formula:</span>
+                        <div className="mt-0.5 text-slate-500">(Electricity kWh × 0.82 kg) + (AC hours × 1.50 kg)</div>
+                      </div>
+                      <div className="border-t border-slate-100/50 dark:border-white/5 pt-1.5 mt-1.5">
+                        <span className="font-semibold text-forest dark:text-sage">💧 Water Formula:</span>
+                        <div className="mt-0.5 text-slate-500">Water Liters × 0.0003 kg</div>
+                      </div>
+                      <div className="border-t border-slate-100/50 dark:border-white/5 pt-1.5 mt-1.5">
+                        <span className="font-semibold text-forest dark:text-sage">🍎 Dietary Profile Constants:</span>
+                        <div className="mt-0.5 text-slate-500">Vegan: 0.80 kg | Vegetarian: 1.50 kg | Non-Vegetarian: 3.00 kg</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </AnimatePresence>

@@ -12,6 +12,7 @@ const Profile = () => {
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
+  const [showGradeTooltip, setShowGradeTooltip] = useState(false);
 
   useEffect(() => {
     if (user && user.carbonGoal) {
@@ -91,137 +92,241 @@ const Profile = () => {
 
       {/* Sustainability Stats Cards Grid */}
       {user?.sustainabilityStats && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {/* Stat 1: Total CO2 Reduced */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.3, delay: 0.05 }}
-            className="glass-card p-4 border-l-4 border-l-forest text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
-          >
-            <div>
-              <span className="text-[9px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Total CO₂ Reduced</span>
-              <span className="text-2xl font-black text-slate-800 dark:text-white block mt-1">
-                {user.sustainabilityStats.totalCarbonSaved.toFixed(1)} <span className="text-[10px] font-normal text-slate-400">kg</span>
-              </span>
-            </div>
-            <p className="text-[9px] text-slate-450 dark:text-slate-550 font-light mt-1.5 leading-tight">
-              Emissions saved via challenges
-            </p>
-          </motion.div>
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+            {/* Stat 1: Total CO2 Reduced */}
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              transition={{ duration: 0.3, delay: 0.05 }}
+              className="glass-card p-4 border-l-4 border-l-forest text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
+            >
+              <div>
+                <span className="text-[9px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Total CO₂ Saved</span>
+                <span className="text-xl font-black text-slate-805 dark:text-white block mt-1">
+                  {user.sustainabilityStats.totalCarbonSaved.toFixed(1)} <span className="text-[10px] font-normal text-slate-400">kg</span>
+                </span>
+              </div>
+              <p className="text-[9px] text-slate-450 dark:text-slate-550 font-light mt-1.5 leading-tight">
+                Emissions saved via challenges
+              </p>
+            </motion.div>
 
-          {/* Stat 2: Challenges Completed */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.3, delay: 0.1 }}
-            className="glass-card p-4 border-l-4 border-l-emerald-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
-          >
-            <div>
-              <span className="text-[9px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Challenges Completed</span>
-              <span className="text-2xl font-black text-slate-800 dark:text-white block mt-1">
-                {user.sustainabilityStats.challengesCompleted} <span className="text-[10px] font-normal text-slate-400">Done</span>
-              </span>
-            </div>
-            <p className="text-[9px] text-slate-455 dark:text-slate-500 font-light mt-1.5 leading-tight">
-              Checklist actions completed
-            </p>
-          </motion.div>
+            {/* Stat 2: Sustainability Grade */}
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              transition={{ duration: 0.3, delay: 0.08 }}
+              className="glass-card p-4 border-l-4 border-l-purple-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300 relative"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Carbon Grade</span>
+                  <div 
+                    className="relative cursor-help"
+                    onMouseEnter={() => setShowGradeTooltip(true)}
+                    onMouseLeave={() => setShowGradeTooltip(false)}
+                    onClick={() => setShowGradeTooltip(!showGradeTooltip)}
+                  >
+                    <span className="w-3.5 h-3.5 rounded-full border border-slate-350 dark:border-slate-700 flex items-center justify-center text-[8px] text-slate-455 font-bold">i</span>
+                    {showGradeTooltip && (
+                      <div className="absolute right-0 bottom-6 z-50 w-56 p-3 bg-white dark:bg-[#141C16] border border-slate-205 dark:border-[#223026] rounded-xl shadow-2xl text-[9px] text-slate-655 dark:text-slate-350 space-y-1.5">
+                        <div className="font-bold text-forest dark:text-sage">Grading Scale:</div>
+                        <div>• A+ = &le; 3.0 kg CO₂/day</div>
+                        <div>• A = 3.0 - 5.0 kg CO₂/day</div>
+                        <div>• B = 5.0 - 8.0 kg CO₂/day</div>
+                        <div>• C = 8.0 - 12.0 kg CO₂/day</div>
+                        <div>• D = &gt; 12.0 kg CO₂/day</div>
+                        <div className="border-t border-slate-105 dark:border-[#223026] pt-1 mt-1 text-slate-400 font-light">Calculated based on your weekly rolling average.</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <span className="text-xl font-black text-purple-600 dark:text-purple-400 block mt-1">
+                  {user.sustainabilityStats.sustainabilityGrade || 'B'}
+                </span>
+              </div>
+              <p className="text-[9px] text-slate-455 dark:text-slate-550 font-light mt-1.5 leading-tight">
+                Emissions letter grade
+              </p>
+            </motion.div>
 
-          {/* Stat 3: Sustainability Score */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.3, delay: 0.15 }}
-            className="glass-card p-4 border-l-4 border-l-teal-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300 relative"
+            {/* Stat 3: Sustainability Score */}
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              transition={{ duration: 0.3, delay: 0.12 }}
+              className="glass-card p-4 border-l-4 border-l-teal-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300 relative"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-bold text-slate-400 dark:text-slate-555 uppercase tracking-wider block">Sustainability Score</span>
+                  <div 
+                    className="relative cursor-help"
+                    onMouseEnter={() => setShowTooltip(true)}
+                    onMouseLeave={() => setShowTooltip(false)}
+                    onClick={() => setShowTooltip(!showTooltip)}
+                  >
+                    <span className="w-3.5 h-3.5 rounded-full border border-slate-350 dark:border-slate-700 flex items-center justify-center text-[8px] text-slate-455 font-bold">i</span>
+                    {showTooltip && (
+                      <div className="absolute right-0 bottom-6 z-50 w-56 p-3 bg-white dark:bg-[#141C16] border border-slate-205 dark:border-[#223026] rounded-xl shadow-2xl text-[9px] text-slate-655 dark:text-slate-350 space-y-1.5">
+                        <div className="font-bold text-forest dark:text-sage">Score Weighting:</div>
+                        <div>• 40% Footprint performance</div>
+                        <div>• 20% Challenge completions</div>
+                        <div>• 20% Consistency streak</div>
+                        <div>• 20% Goal achievement rate</div>
+                        <div className="border-t border-slate-100 dark:border-[#223026] pt-1 mt-1 font-bold">Classifications:</div>
+                        <div>🟢 90-100: Excellent</div>
+                        <div>🟢 70-89: Good</div>
+                        <div>🟡 50-69: Moderate</div>
+                        <div>🔴 0-49: Needs Improvement</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <span className="text-xl font-black text-emerald-600 dark:text-emerald-455 block mt-1">
+                  {user.sustainabilityStats.sustainabilityScore || 75} <span className="text-[10px] font-normal text-slate-400">/ 100</span>
+                </span>
+              </div>
+              <p className="text-[9px] text-slate-455 dark:text-slate-500 font-light mt-1.5 leading-tight">
+                Weighted carbon rank
+              </p>
+            </motion.div>
+
+            {/* Stat 4: Average Weekly Footprint */}
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              transition={{ duration: 0.3, delay: 0.16 }}
+              className="glass-card p-4 border-l-4 border-l-amber-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
+            >
+              <div>
+                <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Weekly Average</span>
+                <span className="text-xl font-black text-slate-800 dark:text-white block mt-1">
+                  {user.sustainabilityStats.weeklyAverage.toFixed(1)} <span className="text-[10px] font-normal text-slate-400">kg/day</span>
+                </span>
+              </div>
+              <p className="text-[9px] text-slate-450 dark:text-slate-550 font-light mt-1.5 leading-tight">
+                Avg daily emissions (7d)
+              </p>
+            </motion.div>
+
+            {/* Stat 5: Carbon Streak */}
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              transition={{ duration: 0.3, delay: 0.2 }}
+              className="glass-card p-4 border-l-4 border-l-orange-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
+            >
+              <div>
+                <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Streak</span>
+                <span className="text-xl font-black text-orange-500 block mt-1">
+                  🔥 {user.sustainabilityStats.streakCount} <span className="text-[10px] font-normal text-slate-400">Days</span>
+                </span>
+              </div>
+              <p className="text-[9px] text-slate-450 dark:text-slate-555 font-light mt-1.5 leading-tight">
+                Streak of daily entries
+              </p>
+            </motion.div>
+
+            {/* Stat 6: Trees Equivalent */}
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              transition={{ duration: 0.3, delay: 0.24 }}
+              className="glass-card p-4 border-l-4 border-l-sage text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
+            >
+              <div>
+                <span className="text-[9px] font-bold text-slate-400 dark:text-slate-555 uppercase tracking-wider block">Trees Equivalent</span>
+                <span className="text-xl font-black text-forest dark:text-sage block mt-1">
+                  🌳 {user.sustainabilityStats.treesEquivalent.toFixed(2)}
+                </span>
+              </div>
+              <p className="text-[9px] text-slate-455 dark:text-slate-500 font-light mt-1.5 leading-tight">
+                Tree-year absorption
+              </p>
+            </motion.div>
+
+            {/* Stat 7: Vehicle Kilometers Avoided */}
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              transition={{ duration: 0.3, delay: 0.28 }}
+              className="glass-card p-4 border-l-4 border-l-blue-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
+            >
+              <div>
+                <span className="text-[9px] font-bold text-slate-400 dark:text-slate-555 uppercase tracking-wider block">Avoided Driving</span>
+                <span className="text-xl font-black text-blue-650 dark:text-blue-400 block mt-1">
+                  🚗 {user.sustainabilityStats.kmsAvoided.toFixed(0)} <span className="text-[10px] font-normal text-slate-400">km</span>
+                </span>
+              </div>
+              <p className="text-[9px] text-slate-450 dark:text-slate-555 font-light mt-1.5 leading-tight">
+                Gas car distance equivalent
+              </p>
+            </motion.div>
+
+            {/* Stat 8: Electricity Saved */}
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              transition={{ duration: 0.3, delay: 0.32 }}
+              className="glass-card p-4 border-l-4 border-l-yellow-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
+            >
+              <div>
+                <span className="text-[9px] font-bold text-slate-400 dark:text-slate-555 uppercase tracking-wider block">Power Saved</span>
+                <span className="text-xl font-black text-yellow-650 dark:text-yellow-450 block mt-1">
+                  💡 {user.sustainabilityStats.kwhSaved.toFixed(0)} <span className="text-[10px] font-normal text-slate-400">kWh</span>
+                </span>
+              </div>
+              <p className="text-[9px] text-slate-455 dark:text-slate-500 font-light mt-1.5 leading-tight">
+                Household power equivalent
+              </p>
+            </motion.div>
+          </div>
+
+          {/* Lifetime Impact Summary Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.35 }}
+            className="glass-card p-6 bg-gradient-to-r from-mint/10 to-sage/10 dark:from-forest/10 dark:to-emerald-950/15 border border-forest/10 rounded-2xl text-left"
           >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold text-slate-400 dark:text-slate-555 uppercase tracking-wider block">Sustainability Score</span>
-                <div 
-                  className="relative cursor-help"
-                  onMouseEnter={() => setShowTooltip(true)}
-                  onMouseLeave={() => setShowTooltip(false)}
-                  onClick={() => setShowTooltip(!showTooltip)}
-                >
-                  <span className="w-3.5 h-3.5 rounded-full border border-slate-350 dark:border-slate-700 flex items-center justify-center text-[8px] text-slate-455 font-bold">i</span>
-                  {showTooltip && (
-                    <div className="absolute right-0 bottom-6 z-50 w-56 p-3 bg-white dark:bg-[#141C16] border border-slate-205 dark:border-[#223026] rounded-xl shadow-2xl text-[9px] text-slate-655 dark:text-slate-350 space-y-1.5">
-                      <div className="font-bold text-forest dark:text-sage">Score Weighting:</div>
-                      <div>• 40% Footprint performance</div>
-                      <div>• 20% Challenge completions</div>
-                      <div>• 20% Consistency streak</div>
-                      <div>• 20% Goal achievement rate</div>
-                      <div className="border-t border-slate-100 dark:border-[#223026] pt-1 mt-1 font-bold">Classifications:</div>
-                      <div>🟢 90-100: Excellent</div>
-                      <div>🟢 70-89: Good</div>
-                      <div>🟡 50-69: Moderate</div>
-                      <div>🔴 0-49: Needs Improvement</div>
-                    </div>
-                  )}
+            <h3 className="text-sm font-bold uppercase tracking-wider text-forest dark:text-sage flex items-center gap-2 mb-3">
+              <Sparkles className="w-4 h-4 text-forest dark:text-sage animate-pulse" />
+              <span>Lifetime Environmental Impact Summary</span>
+            </h3>
+            <p className="text-xs text-slate-655 dark:text-slate-350 font-light leading-relaxed mb-4">
+              Congratulations! Your logged actions and challenge completions have resulted in a cumulative reduction of <strong className="text-forest dark:text-sage">{user.sustainabilityStats.totalCarbonSaved.toFixed(1)} kg CO₂</strong>. Here is how your savings translate into real-world environmental terms:
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 bg-white/70 dark:bg-[#141C16]/70 rounded-xl border border-slate-100 dark:border-[#223026] flex items-start space-x-3">
+                <span className="p-2.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-lg shrink-0 text-xl">🌳</span>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-805 dark:text-white">Trees Planted Equivalent</h4>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-light leading-relaxed">
+                    Equivalent to the annual carbon absorption of <strong className="text-slate-700 dark:text-slate-200">{user.sustainabilityStats.treesEquivalent.toFixed(2)}</strong> mature trees (assuming 22 kg CO₂/tree/year).
+                  </p>
                 </div>
               </div>
-              <span className="text-2xl font-black text-emerald-600 dark:text-emerald-455 block mt-1">
-                {user.sustainabilityStats.sustainabilityScore || 75} <span className="text-[10px] font-normal text-slate-400">/ 100</span>
-              </span>
+              <div className="p-4 bg-white/70 dark:bg-[#141C16]/70 rounded-xl border border-slate-100 dark:border-[#223026] flex items-start space-x-3">
+                <span className="p-2.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-lg shrink-0 text-xl">🚗</span>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-805 dark:text-white">Vehicle Distance Avoided</h4>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-light leading-relaxed">
+                    Equivalent to avoiding <strong className="text-slate-700 dark:text-slate-200">{user.sustainabilityStats.kmsAvoided.toFixed(1)} km</strong> of driving in a standard gasoline car (at 0.21 kg CO₂/km).
+                  </p>
+                </div>
+              </div>
+              <div className="p-4 bg-white/70 dark:bg-[#141C16]/70 rounded-xl border border-slate-100 dark:border-[#223026] flex items-start space-x-3">
+                <span className="p-2.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-lg shrink-0 text-xl">💡</span>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-805 dark:text-white">Household Electricity Saved</h4>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-light leading-relaxed">
+                    Equivalent to saving <strong className="text-slate-700 dark:text-slate-200">{user.sustainabilityStats.kwhSaved.toFixed(1)} kWh</strong> of home electricity generation (at 0.82 kg CO₂/kWh).
+                  </p>
+                </div>
+              </div>
             </div>
-            <p className="text-[9px] text-slate-450 dark:text-slate-555 font-light mt-1.5 leading-tight">
-              Weighted carbon score rank
-            </p>
-          </motion.div>
-
-          {/* Stat 4: Average Weekly Footprint */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.3, delay: 0.2 }}
-            className="glass-card p-4 border-l-4 border-l-amber-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
-          >
-            <div>
-              <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Weekly Average</span>
-              <span className="text-2xl font-black text-slate-800 dark:text-white block mt-1">
-                {user.sustainabilityStats.weeklyAverage.toFixed(1)} <span className="text-[10px] font-normal text-slate-400">kg/day</span>
-              </span>
-            </div>
-            <p className="text-[9px] text-slate-450 dark:text-slate-550 font-light mt-1.5 leading-tight">
-              Average daily emissions (7d)
-            </p>
-          </motion.div>
-
-          {/* Stat 5: Carbon Streak */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.3, delay: 0.25 }}
-            className="glass-card p-4 border-l-4 border-l-orange-500 text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
-          >
-            <div>
-              <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Consistency Streak</span>
-              <span className="text-2xl font-black text-orange-500 block mt-1">
-                🔥 {user.sustainabilityStats.streakCount} <span className="text-[10px] font-normal text-slate-400">Days</span>
-              </span>
-            </div>
-            <p className="text-[9px] text-slate-450 dark:text-slate-550 font-light mt-1.5 leading-tight">
-              Streak of daily entries
-            </p>
-          </motion.div>
-
-          {/* Stat 6: Trees Equivalent */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.3, delay: 0.3 }}
-            className="glass-card p-4 border-l-4 border-l-sage text-left flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300"
-          >
-            <div>
-              <span className="text-[9px] font-bold text-slate-400 dark:text-slate-555 uppercase tracking-wider block">Trees Equivalent</span>
-              <span className="text-2xl font-black text-forest dark:text-sage block mt-1">
-                🌳 {user.sustainabilityStats.treesEquivalent.toFixed(2)}
-              </span>
-            </div>
-            <p className="text-[9px] text-slate-450 dark:text-slate-555 font-light mt-1.5 leading-tight">
-              Equivalent tree-year absorption
-            </p>
           </motion.div>
         </div>
       )}

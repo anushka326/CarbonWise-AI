@@ -178,14 +178,33 @@ const Challenges = () => {
         
         {/* Active Checklist Column */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="glass-card p-6 sm:p-8 space-y-6">
+          <div className="glass-card p-6 sm:p-8 space-y-6 bg-gradient-to-br from-white to-slate-50/30 dark:from-[#141C16] dark:to-transparent border border-slate-150 dark:border-[#223026]">
             
-            <div className="flex justify-between items-center border-b border-slate-100 dark:border-[#223026] pb-3">
-              <h3 className="text-sm font-semibold tracking-tight text-forest dark:text-sage">Active Checklist</h3>
-              <span className="text-[10px] text-slate-400 font-light bg-slate-50 dark:bg-[#1B2A20] px-2 py-0.5 rounded-md">Resets daily</span>
-            </div>
-
-            {/* Inline alerts removed in favor of premium Toast Overlay */}
+            {(() => {
+              const totalCount = challenges.length;
+              const completedCount = challenges.filter(c => c.completed).length;
+              const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+              
+              return (
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-slate-100 dark:border-[#223026] pb-3 gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold tracking-tight text-forest dark:text-sage">Active Checklist</h3>
+                    <span className="text-[9px] text-slate-400 font-light block">Resets daily</span>
+                  </div>
+                  <div className="flex items-center space-x-3 w-full sm:max-w-[240px]">
+                    <div className="flex-1 bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                      <div 
+                        className="bg-emerald-500 h-2 rounded-full transition-all duration-500" 
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
+                      {completedCount}/{totalCount} Completed ({progressPercent}%)
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
             {loading ? (
               <div className="h-48 flex items-center justify-center">
@@ -219,7 +238,7 @@ const Challenges = () => {
                       key={c._id}
                       className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border gap-4 transition-all duration-300 ${
                         c.completed 
-                          ? 'bg-slate-50/40 border-slate-100 text-slate-400 dark:bg-[#121A15]/40 dark:border-[#1E2C22] dark:text-slate-550 shadow-sm' 
+                          ? 'bg-slate-50/40 border-slate-100 text-slate-400 dark:bg-[#121A15]/40 dark:border-[#1E2C22] dark:text-slate-550 shadow-sm opacity-80' 
                           : 'bg-white border-slate-150 hover:border-slate-350 dark:bg-[#141C16] dark:border-[#223026] dark:hover:border-forest/50 shadow-sm'
                       }`}
                     >
@@ -246,14 +265,14 @@ const Challenges = () => {
                           
                           {c.challengeDescription && (
                             <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-normal font-light">
-                              {c.challengeDescription}
+                              <span className="font-semibold text-forest dark:text-sage">💡 Why this challenge?</span> {c.challengeDescription}
                             </p>
                           )}
 
                           <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
                             {c.estimatedSaving > 0 && (
-                              <div className="text-[9px] font-bold text-forest dark:text-sage bg-forest/5 dark:bg-sage/5 px-2 py-0.5 rounded-md inline-block">
-                                Est. -{c.estimatedSaving} kg CO₂ savings
+                              <div className="text-[9px] font-bold text-forest dark:text-sage bg-forest/5 dark:bg-sage/5 border border-forest/10 px-2 py-0.5 rounded-md inline-block">
+                                Est. -{c.estimatedSaving} kg CO₂ reduction
                               </div>
                             )}
                             <div className="text-[9px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md inline-block">

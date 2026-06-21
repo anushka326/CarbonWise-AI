@@ -1,18 +1,14 @@
 import CarbonLog from '../models/CarbonLog.js';
 import User from '../models/User.js';
+import {
+  CAR_KG_CO2_PER_KM,
+  BUS_KG_CO2_PER_KM,
+  ELECTRICITY_KG_CO2_PER_KWH,
+  AC_KG_CO2_PER_HOUR,
+  WATER_KG_CO2_PER_LITER,
+  FOOD_KG_CO2_FACTORS
+} from '../config/constants.js';
 
-// Constants for emissions factors (kg CO2)
-const CAR_FACTOR = 0.21;
-const BUS_FACTOR = 0.08;
-const ELEC_FACTOR = 0.82;
-const AC_FACTOR = 1.5;
-const WATER_FACTOR = 0.0003;
-
-const FOOD_FACTORS = {
-  Vegan: 0.8,
-  Vegetarian: 1.5,
-  'Non-Vegetarian': 3.0
-};
 
 export const calculateSustainabilityScore = (user, logs = []) => {
   if (!logs || logs.length === 0) {
@@ -51,10 +47,10 @@ export const calculateSustainabilityScore = (user, logs = []) => {
 export const calculateEmissions = (inputs) => {
   const { carKm = 0, busKm = 0, bikeKm = 0, electricityKwh = 0, acHours = 0, waterLiters = 0, foodType = 'Vegetarian' } = inputs;
 
-  const transportEmission = parseFloat(((carKm * CAR_FACTOR) + (busKm * BUS_FACTOR)).toFixed(3));
-  const electricityEmission = parseFloat(((electricityKwh * ELEC_FACTOR) + (acHours * AC_FACTOR)).toFixed(3));
-  const waterEmission = parseFloat((waterLiters * WATER_FACTOR).toFixed(4));
-  const foodEmission = FOOD_FACTORS[foodType] || 1.5;
+  const transportEmission = parseFloat(((carKm * CAR_KG_CO2_PER_KM) + (busKm * BUS_KG_CO2_PER_KM)).toFixed(3));
+  const electricityEmission = parseFloat(((electricityKwh * ELECTRICITY_KG_CO2_PER_KWH) + (acHours * AC_KG_CO2_PER_HOUR)).toFixed(3));
+  const waterEmission = parseFloat((waterLiters * WATER_KG_CO2_PER_LITER).toFixed(4));
+  const foodEmission = FOOD_KG_CO2_FACTORS[foodType] || 1.5;
   const totalEmission = parseFloat((transportEmission + electricityEmission + waterEmission + foodEmission).toFixed(3));
 
   return {
@@ -187,7 +183,7 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
   if (highestCategory === 'Transport') {
     if (avgCarKm > 0) {
       const bikeDistance = parseFloat(Math.min(avgCarKm, 5).toFixed(1));
-      const bikeSavings = parseFloat((bikeDistance * CAR_FACTOR).toFixed(2));
+      const bikeSavings = parseFloat((bikeDistance * CAR_KG_CO2_PER_KM).toFixed(2));
       if (bikeDistance > 0) {
         recommendations.push({
           text: `Walk or bike ${bikeDistance} km instead of driving for short trips tomorrow`,
@@ -198,7 +194,7 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
 
       const transitDistance = parseFloat(Math.min(avgCarKm - bikeDistance, 10).toFixed(1));
       if (transitDistance > 0) {
-        const transitSavings = parseFloat((transitDistance * (CAR_FACTOR - BUS_FACTOR)).toFixed(2));
+        const transitSavings = parseFloat((transitDistance * (CAR_KG_CO2_PER_KM - BUS_KG_CO2_PER_KM)).toFixed(2));
         recommendations.push({
           text: `Use public transit (bus) instead of driving for ${transitDistance} km of your commute`,
           icon: 'Bus',
@@ -207,7 +203,7 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
       }
 
       const poolDistance = parseFloat(Math.min(avgCarKm, 10).toFixed(1));
-      const poolSavings = parseFloat((poolDistance * CAR_FACTOR * 0.5).toFixed(2));
+      const poolSavings = parseFloat((poolDistance * CAR_KG_CO2_PER_KM * 0.5).toFixed(2));
       if (poolDistance > 0) {
         recommendations.push({
           text: `Carpool or ride share for ${poolDistance} km of travel to split emissions`,
@@ -217,7 +213,7 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
       }
     } else if (avgBusKm > 0) {
       const bikeDistance = parseFloat(Math.min(avgBusKm, 3).toFixed(1));
-      const bikeSavings = parseFloat((bikeDistance * BUS_FACTOR).toFixed(2));
+      const bikeSavings = parseFloat((bikeDistance * BUS_KG_CO2_PER_KM).toFixed(2));
       recommendations.push({
         text: `Bike or walk ${bikeDistance} km instead of taking the bus for short trips`,
         icon: 'Bike',
@@ -227,7 +223,7 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
   } else if (highestCategory === 'Electricity') {
     if (avgAcHours >= 2) {
       const acReduction = parseFloat(Math.min(avgAcHours, 2).toFixed(1));
-      const acSavings = parseFloat((acReduction * AC_FACTOR).toFixed(2));
+      const acSavings = parseFloat((acReduction * AC_KG_CO2_PER_HOUR).toFixed(2));
       recommendations.push({
         text: `Turn off your AC ${acReduction} hour${acReduction > 1 ? 's' : ''} earlier today`,
         icon: 'ZapOff',
@@ -236,7 +232,7 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
     }
     if (avgElectricityKwh > 0) {
       const applianceReduction = parseFloat(Math.min(avgElectricityKwh * 0.1, 1.0).toFixed(2));
-      const applianceSavings = parseFloat((applianceReduction * ELEC_FACTOR).toFixed(2));
+      const applianceSavings = parseFloat((applianceReduction * ELECTRICITY_KG_CO2_PER_KWH).toFixed(2));
       if (applianceSavings > 0) {
         recommendations.push({
           text: "Unplug standby electronics and chargers when not in use",
@@ -246,7 +242,7 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
       }
 
       const ecoReduction = parseFloat(Math.min(avgElectricityKwh * 0.1, 1.5).toFixed(2));
-      const ecoSavings = parseFloat((ecoReduction * ELEC_FACTOR).toFixed(2));
+      const ecoSavings = parseFloat((ecoReduction * ELECTRICITY_KG_CO2_PER_KWH).toFixed(2));
       if (ecoSavings > 0) {
         recommendations.push({
           text: "Run washing machine and dishwasher on 'Eco Mode' and full load",
@@ -258,7 +254,7 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
   } else if (highestCategory === 'Water') {
     if (avgWaterLiters > 0) {
       const showerSavingLiters = parseFloat(Math.min(avgWaterLiters * 0.1, 15).toFixed(0));
-      const showerSavings = parseFloat((showerSavingLiters * WATER_FACTOR).toFixed(4));
+      const showerSavings = parseFloat((showerSavingLiters * WATER_KG_CO2_PER_LITER).toFixed(4));
       recommendations.push({
         text: `Shorten your shower by 2-3 minutes to conserve ${showerSavingLiters} Liters of water`,
         icon: 'Droplet',
@@ -266,7 +262,7 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
       });
 
       const leakSavingLiters = parseFloat(Math.min(avgWaterLiters * 0.05, 10).toFixed(0));
-      const leakSavings = parseFloat((leakSavingLiters * WATER_FACTOR).toFixed(4));
+      const leakSavings = parseFloat((leakSavingLiters * WATER_KG_CO2_PER_LITER).toFixed(4));
       recommendations.push({
         text: "Inspect and fix running faucets or minor pipe leaks in the house",
         icon: 'Wrench',
@@ -278,18 +274,18 @@ export const getOffsetRecommendations = (log, rollingLogs = []) => {
       recommendations.push({
         text: "Switch to vegetarian meals today (reduces dietary footprint by 50%)",
         icon: 'Coffee',
-        savings: parseFloat((FOOD_FACTORS['Non-Vegetarian'] - FOOD_FACTORS['Vegetarian']).toFixed(2))
+        savings: parseFloat((FOOD_KG_CO2_FACTORS['Non-Vegetarian'] - FOOD_KG_CO2_FACTORS['Vegetarian']).toFixed(2))
       });
       recommendations.push({
         text: "Try a fully plant-based (vegan) diet for a day",
         icon: 'Leaf',
-        savings: parseFloat((FOOD_FACTORS['Non-Vegetarian'] - FOOD_FACTORS['Vegan']).toFixed(2))
+        savings: parseFloat((FOOD_KG_CO2_FACTORS['Non-Vegetarian'] - FOOD_KG_CO2_FACTORS['Vegan']).toFixed(2))
       });
     } else if (avgFoodType === 'Vegetarian') {
       recommendations.push({
         text: "Go fully vegan for your meals today to eliminate dairy emissions",
         icon: 'Leaf',
-        savings: parseFloat((FOOD_FACTORS['Vegetarian'] - FOOD_FACTORS['Vegan']).toFixed(2))
+        savings: parseFloat((FOOD_KG_CO2_FACTORS['Vegetarian'] - FOOD_KG_CO2_FACTORS['Vegan']).toFixed(2))
       });
     }
   }
@@ -515,6 +511,69 @@ export const getCarbonAnalytics = async (userId) => {
     scoreTrend = sustainabilityScore > priorScore ? 'Improving' : (sustainabilityScore < priorScore ? 'Declining' : 'Stable');
   }
 
+  // 1. Goal Achievement Percentage
+  const goal = user.carbonGoal || 5.0;
+  const underGoalDays = logs.filter(l => l.totalEmission <= goal).length;
+  const goalAchievementPercentage = Math.round((underGoalDays / numLogs) * 100);
+
+  // 2. Biggest Improvement Category with fallback
+  let biggestImprovementCategory = 'Insufficient history for full comparison.';
+  if (logs.length >= 14) {
+    const recent = logs.slice(-7);
+    const prior = logs.slice(-14, -7);
+    if (prior.length > 0) {
+      const transportDiff = (prior.reduce((s, l) => s + l.transportEmission, 0) / prior.length) - (recent.reduce((s, l) => s + l.transportEmission, 0) / recent.length);
+      const electricityDiff = (prior.reduce((s, l) => s + l.electricityEmission, 0) / prior.length) - (recent.reduce((s, l) => s + l.electricityEmission, 0) / recent.length);
+      const waterDiff = (prior.reduce((s, l) => s + l.waterEmission, 0) / prior.length) - (recent.reduce((s, l) => s + l.waterEmission, 0) / recent.length);
+      const foodDiff = (prior.reduce((s, l) => s + l.foodEmission, 0) / prior.length) - (recent.reduce((s, l) => s + l.foodEmission, 0) / recent.length);
+
+      const diffs = [
+        { name: 'Transport', diff: transportDiff },
+        { name: 'Electricity', diff: electricityDiff },
+        { name: 'Water', diff: waterDiff },
+        { name: 'Food', diff: foodDiff }
+      ];
+      diffs.sort((a, b) => b.diff - a.diff);
+      if (diffs[0].diff > 0.01) {
+        biggestImprovementCategory = diffs[0].name;
+      } else {
+        biggestImprovementCategory = 'None';
+      }
+    }
+  }
+
+  // 3. Monthly Carbon Trend with percentage change
+  let monthlyCarbonTrend = 'Stable (0%)';
+  if (logs.length >= 14) {
+    const recentWeekSum = logs.slice(-7).reduce((sum, l) => sum + l.totalEmission, 0);
+    const priorWeekSum = logs.slice(-14, -7).reduce((sum, l) => sum + l.totalEmission, 0);
+    if (priorWeekSum > 0) {
+      const pctChange = ((priorWeekSum - recentWeekSum) / priorWeekSum) * 100;
+      const absPct = Math.abs(Math.round(pctChange));
+      if (pctChange > 1.0) {
+        monthlyCarbonTrend = `Improving (+${absPct}%)`;
+      } else if (pctChange < -1.0) {
+        monthlyCarbonTrend = `Declining (-${absPct}%)`;
+      } else {
+        monthlyCarbonTrend = `Stable (0%)`;
+      }
+    }
+  } else if (logs.length >= 2) {
+    const lastVal = logs[logs.length - 1].totalEmission;
+    const priorVal = logs[logs.length - 2].totalEmission;
+    if (priorVal > 0) {
+      const pctChange = ((priorVal - lastVal) / priorVal) * 100;
+      const absPct = Math.abs(Math.round(pctChange));
+      if (pctChange > 1.0) {
+        monthlyCarbonTrend = `Improving (+${absPct}%)`;
+      } else if (pctChange < -1.0) {
+        monthlyCarbonTrend = `Declining (-${absPct}%)`;
+      } else {
+        monthlyCarbonTrend = `Stable (0%)`;
+      }
+    }
+  }
+
   // Recharts Daily trend (last 30 logs)
   const dailyEmissions = logs.slice(-30).map(log => ({
     date: log.date.substring(5), // MM-DD
@@ -559,7 +618,10 @@ export const getCarbonAnalytics = async (userId) => {
       topRecurringSource: highestCategory,
       sustainabilityScore,
       sustainabilityScoreTrend: scoreTrend,
-      emissionTrend
+      emissionTrend,
+      goalAchievementPercentage,
+      biggestImprovementCategory,
+      monthlyCarbonTrend
     }
   };
 };

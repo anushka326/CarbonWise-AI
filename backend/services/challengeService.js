@@ -80,11 +80,14 @@ export const getChallengesForUser = async (userId, todayStr) => {
   // 1. Calculate average emissions per category over the last 7 logged days to prioritize
   const logs = await CarbonLog.find({ userId }).sort({ date: -1 }).limit(7);
   let transport = 0, electricity = 0, water = 0, food = 0;
+  let totalCarKm = 0, totalAcHours = 0;
   logs.forEach(log => {
     transport += log.transportEmission || 0;
     electricity += log.electricityEmission || 0;
     water += log.waterEmission || 0;
     food += log.foodEmission || 0;
+    totalCarKm += log.carKm || 0;
+    totalAcHours += log.acHours || 0;
   });
 
   const totalEmissions = transport + electricity + water + food;
@@ -133,11 +136,6 @@ export const getChallengesForUser = async (userId, todayStr) => {
     })
     .map(cc => cc.challengeId.toString());
 
-  const todayAcHours = todayLog ? (todayLog.acHours || 0) : 0;
-  const avgAcHours = logs.length > 0
-    ? (logs.reduce((sum, l) => sum + (l.acHours || 0), 0) / logs.length)
-    : 0;
-
   // Filter available challenges
   const availableChallenges = allChallenges.filter(c => {
     // Keep challenges completed today
@@ -148,13 +146,6 @@ export const getChallengesForUser = async (userId, todayStr) => {
     if (recentlyCompletedIds.includes(c._id.toString())) {
       return false;
     }
-    // Exclude AC challenges if user does not use AC or uses it less than 2 hours
-    if (c.criteriaCode === 'AC_HOURS_LIMIT' || c.criteriaCode === 'AC_OFF') {
-      const acHoursToCheck = todayLog ? todayAcHours : avgAcHours;
-      if (acHoursToCheck < 2) {
-        return false;
-      }
-    }
     // Exclude already satisfied criteria
     if (isCriteriaSatisfied(c.criteriaCode, todayLog)) {
       return false;
@@ -162,9 +153,38 @@ export const getChallengesForUser = async (userId, todayStr) => {
     return true;
   });
 
+  // Helper to adjust priority weights based on usage patterns (low priority for zero usage challenges, but not removing them)
+  const getChallengePriority = (challenge) => {
+    if (challenge.criteriaCode === 'CARPOOL_FRIEND' && totalCarKm === 0) {
+      return -10;
+    }
+    if ((challenge.criteriaCode === 'AC_OFF' || challenge.criteriaCode === 'AC_HOURS_LIMIT') && totalAcHours === 0) {
+      return -10;
+    }
+    return 0;
+  };
+
   // Separate pools
   let targetPool = availableChallenges.filter(c => c.category === highestCategory);
   let otherPool = availableChallenges.filter(c => c.category !== highestCategory);
+
+  // Sort pools to prioritize based on emissions and zero-usage relevance
+  targetPool.sort((a, b) => getChallengePriority(b) - getChallengePriority(a));
+
+  // Prioritize categories with non-zero average emissions
+  otherPool.sort((a, b) => {
+    const getCategoryVal = (cat) => {
+      return {
+        'Transport': transport,
+        'Electricity': electricity,
+        'Water': water,
+        'Food': food
+      }[cat] || 0;
+    };
+    const catDiff = getCategoryVal(b.category) - getCategoryVal(a.category);
+    if (catDiff !== 0) return catDiff;
+    return getChallengePriority(b) - getChallengePriority(a);
+  });
 
   // Fallbacks: If pools are too small, relax constraints (allow satisfied ones, then recently completed ones)
   if (targetPool.length < highestCategoryCount) {

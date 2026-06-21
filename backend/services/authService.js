@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import CarbonLog from '../models/CarbonLog.js';
 import { calculateSustainabilityScore } from './carbonService.js';
+import { CAR_KG_CO2_PER_KM, ELECTRICITY_KG_CO2_PER_KWH } from '../config/constants.js';
 
 export const registerUser = async (name, email, password) => {
   const existingUser = await User.findOne({ email });
@@ -77,6 +78,19 @@ export const getUserProfile = async (userId) => {
 
   const sustainabilityScore = calculateSustainabilityScore(user, logs);
   const treesEquivalent = parseFloat((totalCarbonSaved / 22.0).toFixed(2));
+  const kmsAvoided = parseFloat((totalCarbonSaved / CAR_KG_CO2_PER_KM).toFixed(1));
+  const kwhSaved = parseFloat((totalCarbonSaved / ELECTRICITY_KG_CO2_PER_KWH).toFixed(1));
+
+  let sustainabilityGrade = 'B';
+  if (logs.length > 0) {
+    if (weeklyAverage <= 3.0) sustainabilityGrade = 'A+';
+    else if (weeklyAverage <= 5.0) sustainabilityGrade = 'A';
+    else if (weeklyAverage <= 8.0) sustainabilityGrade = 'B';
+    else if (weeklyAverage <= 12.0) sustainabilityGrade = 'C';
+    else sustainabilityGrade = 'D';
+  } else {
+    sustainabilityGrade = 'A';
+  }
 
   const userObj = user.toObject();
   userObj.sustainabilityStats = {
@@ -84,6 +98,9 @@ export const getUserProfile = async (userId) => {
     challengesCompleted: user.completedChallenges.length,
     sustainabilityScore,
     treesEquivalent,
+    kmsAvoided,
+    kwhSaved,
+    sustainabilityGrade,
     weeklyAverage,
     streakCount: user.streakCount || 0
   };

@@ -116,19 +116,19 @@ const Dashboard = () => {
         </div>
       ) : (
         <>
-          {/* Main KPI Stats Grid (6 Cards) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Main KPI Stats Grid (8 Cards for rich data overview) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             
             {/* Card 1: Today's Footprint */}
-            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left">
+            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left bg-gradient-to-br from-white to-slate-50/20 dark:from-[#141C16] dark:to-transparent border border-slate-150 dark:border-[#223026]">
               <div>
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Today's Footprint</span>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Today's Footprint</span>
                 <span className="text-3xl font-black text-slate-800 dark:text-white block mt-1.5">
                   {todayLog ? `${todayLog.totalEmission.toFixed(1)}` : '0.0'}{' '}
-                  <span className="text-sm font-medium text-slate-450 dark:text-slate-500">kg CO₂</span>
+                  <span className="text-sm font-medium text-slate-455 dark:text-slate-500">kg CO₂</span>
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-slate-50 dark:border-[#1E2C22] pt-2">
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-[#1E2C22] pt-2">
                 {todayScore ? (
                   <span className={`text-[10px] font-bold px-2 py-0.5 border rounded-full flex items-center space-x-1 ${
                     todayScore.status === 'Excellent' || todayScore.status === 'Low Impact' ? 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-350' :
@@ -152,25 +152,25 @@ const Dashboard = () => {
             </div>
  
             {/* Card 2: Weekly Average & Trend */}
-            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left">
+            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left bg-gradient-to-br from-white to-slate-50/20 dark:from-[#141C16] dark:to-transparent border border-slate-150 dark:border-[#223026]">
               <div>
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Weekly Average</span>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Weekly Average</span>
                 <span className="text-3xl font-black text-slate-800 dark:text-white block mt-1.5">
                   {data.kpis.weeklyAverage.toFixed(1)}{' '}
-                  <span className="text-sm font-medium text-slate-450 dark:text-slate-500">kg CO₂</span>
+                  <span className="text-sm font-medium text-slate-455 dark:text-slate-500">kg CO₂</span>
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-slate-50 dark:border-[#1E2C22] pt-2 text-[10px]">
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-[#1E2C22] pt-2 text-[10px]">
                 <span className="text-slate-450 dark:text-slate-500">Trend:</span>
                 <div>
                   {data.kpis.emissionTrend === 'Increasing' && (
                     <span className="text-red-600 dark:text-red-400 font-bold flex items-center">
-                      <span className="mr-0.5">⬆</span> Increasing emissions
+                      <span className="mr-0.5">⬆</span> Increasing
                     </span>
                   )}
                   {data.kpis.emissionTrend === 'Decreasing' && (
                     <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center">
-                      <span className="mr-0.5">⬇</span> Decreasing emissions
+                      <span className="mr-0.5">⬇</span> Decreasing
                     </span>
                   )}
                   {data.kpis.emissionTrend === 'Stable' && (
@@ -182,17 +182,17 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Card 3: Sustainability Score & Trend */}
-            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left">
+            {/* Card 3: Sustainability Score & Streak */}
+            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left bg-gradient-to-br from-white to-slate-50/20 dark:from-[#141C16] dark:to-transparent border border-slate-150 dark:border-[#223026]">
               <div>
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Sustainability Score</span>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Sustainability Score</span>
                 <span className="text-3xl font-black text-slate-800 dark:text-white block mt-1.5">
                   {data.kpis.sustainabilityScore || 75}{' '}
-                  <span className="text-xs font-normal text-slate-450 dark:text-slate-500">/ 100</span>
+                  <span className="text-xs font-normal text-slate-455 dark:text-slate-550">/ 100</span>
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-slate-50 dark:border-[#1E2C22] pt-2 text-[10px]">
-                <span className="text-slate-450 dark:text-slate-500 flex items-center">
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-[#1E2C22] pt-2 text-[10px]">
+                <span className="text-slate-455 dark:text-slate-500 flex items-center">
                   🔥 Streak: <span className="font-bold text-orange-500 ml-1">{user?.streakCount || 0} days</span>
                 </span>
                 <span className={`font-bold ${
@@ -205,48 +205,92 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Card 4: Best & Worst Days */}
-            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left">
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Best & Worst Days</span>
-                <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-350 flex justify-between">
-                  <span className="text-emerald-600 dark:text-emerald-400">🟢 Best:</span>
-                  <span>{data.kpis.bestDayDate} ({data.kpis.bestDayValue} kg)</span>
+            {/* Card 4: Best/Worst & Highest/Improvement Category */}
+            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left bg-gradient-to-br from-white to-slate-50/20 dark:from-[#141C16] dark:to-transparent border border-slate-150 dark:border-[#223026]">
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Eco Categories</span>
+                <div className="text-[10px] text-slate-700 dark:text-slate-350 flex justify-between">
+                  <span>🔺 Highest Contributor:</span>
+                  <span className="font-bold text-red-600 dark:text-red-405">{data.kpis.topRecurringSource}</span>
                 </div>
-                <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-350 flex justify-between">
-                  <span className="text-red-600 dark:text-red-450">🔴 Worst:</span>
-                  <span>{data.kpis.worstDayDate} ({data.kpis.worstDayValue} kg)</span>
-                </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between border-t border-slate-50 dark:border-[#1E2C22] pt-2 text-[10px]">
-                <span className="text-slate-450">Top Source:</span>
-                <span className="font-bold text-forest dark:text-sage">{data.kpis.topRecurringSource}</span>
-              </div>
-            </div>
-
-            {/* Card 5: Reduction Proportions */}
-            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left">
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Reduction Performance</span>
-                <div className="text-[11px] font-semibold text-slate-750 dark:text-slate-300 flex justify-between">
-                  <span>Weekly Reduction:</span>
-                  <span className={data.kpis.weeklyReductionPercentage > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}>
-                    {data.kpis.weeklyReductionPercentage > 0 ? `+${data.kpis.weeklyReductionPercentage}%` : `${data.kpis.weeklyReductionPercentage}%`}
-                  </span>
-                </div>
-                <div className="text-[11px] font-semibold text-slate-750 dark:text-slate-300 flex justify-between">
-                  <span>Monthly Reduction:</span>
-                  <span className={data.kpis.monthlyReductionPercentage > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}>
-                    {data.kpis.monthlyReductionPercentage > 0 ? `+${data.kpis.monthlyReductionPercentage}%` : `${data.kpis.monthlyReductionPercentage}%`}
-                  </span>
+                <div className="text-[10px] text-slate-700 dark:text-slate-350 flex justify-between">
+                  <span>🌱 Biggest Improvement:</span>
+                  <span className="font-bold text-emerald-650 dark:text-emerald-400">{data.kpis.biggestImprovementCategory}</span>
                 </div>
               </div>
-              <div className="mt-3 text-[9px] text-slate-400 font-light border-t border-slate-50 dark:border-[#1E2C22] pt-2">
-                Calculated relative to preceding cycles
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-[#1E2C22] pt-2 text-[10px]">
+                <span className="text-slate-450">Best: {data.kpis.bestDayValue} kg</span>
+                <span className="text-slate-450">Worst: {data.kpis.worstDayValue} kg</span>
               </div>
             </div>
 
-            {/* Card 6: Eco Score Points (Points card style) */}
+            {/* Card 5: Monthly Carbon Trend */}
+            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left bg-gradient-to-br from-white to-slate-50/20 dark:from-[#141C16] dark:to-transparent border border-slate-150 dark:border-[#223026]">
+              <div>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Monthly Carbon Trend</span>
+                <span className={`text-lg font-black block mt-2 ${
+                  data.kpis.monthlyCarbonTrend?.includes('Improving') ? 'text-emerald-600 dark:text-emerald-400' :
+                  data.kpis.monthlyCarbonTrend?.includes('Declining') ? 'text-red-600 dark:text-red-400' :
+                  'text-slate-700 dark:text-slate-300'
+                }`}>
+                  {data.kpis.monthlyCarbonTrend || 'Stable (0%)'}
+                </span>
+              </div>
+              <p className="text-[9px] text-slate-400 font-light mt-1.5 border-t border-slate-100 dark:border-[#1E2C22] pt-2">
+                Emissions change vs prior cycle
+              </p>
+            </div>
+
+            {/* Card 6: Goal Achievement Percentage */}
+            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left bg-gradient-to-br from-white to-slate-50/20 dark:from-[#141C16] dark:to-transparent border border-slate-150 dark:border-[#223026]">
+              <div>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider block">Goal Achievement Rate</span>
+                <span className="text-3xl font-black text-slate-800 dark:text-white block mt-1">
+                  {data.kpis.goalAchievementPercentage || 0}%
+                </span>
+              </div>
+              {/* Progress bar */}
+              <div className="mt-3 border-t border-slate-100 dark:border-[#1E2C22] pt-2">
+                <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                  <div 
+                    className="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" 
+                    style={{ width: `${data.kpis.goalAchievementPercentage || 0}%` }}
+                  />
+                </div>
+                <span className="text-[8px] text-slate-400 font-light block mt-1">
+                  Logged days under daily goal limit
+                </span>
+              </div>
+            </div>
+
+            {/* Card 7: Real-World Sustainability Impact */}
+            <div className="glass-card p-6 flex flex-col justify-between smooth-hover text-left bg-gradient-to-br from-white to-slate-50/20 dark:from-[#141C16] dark:to-transparent border border-slate-150 dark:border-[#223026]">
+              <div>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-555 uppercase tracking-wider block">Real-World Equivalents</span>
+                <div className="grid grid-cols-3 gap-1 mt-2 text-center">
+                  <div className="bg-slate-50 dark:bg-[#1B2A20] p-1 rounded-lg">
+                    <span className="text-xs block">🌳</span>
+                    <span className="text-[9px] font-extrabold text-slate-700 dark:text-slate-350">{user?.sustainabilityStats?.treesEquivalent?.toFixed(1) || 0}</span>
+                    <span className="text-[7px] text-slate-400 block font-light">trees</span>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-[#1B2A20] p-1 rounded-lg">
+                    <span className="text-xs block">🚗</span>
+                    <span className="text-[9px] font-extrabold text-slate-700 dark:text-slate-350">{user?.sustainabilityStats?.kmsAvoided?.toFixed(0) || 0}</span>
+                    <span className="text-[7px] text-slate-400 block font-light">km</span>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-[#1B2A20] p-1 rounded-lg">
+                    <span className="text-xs block">💡</span>
+                    <span className="text-[9px] font-extrabold text-slate-700 dark:text-slate-350">{user?.sustainabilityStats?.kwhSaved?.toFixed(0) || 0}</span>
+                    <span className="text-[7px] text-slate-400 block font-light">kWh</span>
+                  </div>
+                </div>
+              </div>
+              <div className="text-[8px] text-slate-400 font-light border-t border-slate-100 dark:border-[#1E2C22] pt-1.5 mt-1 text-center">
+                Total CO₂ saved: {user?.sustainabilityStats?.totalCarbonSaved?.toFixed(1) || 0} kg
+              </div>
+            </div>
+
+            {/* Card 8: Eco Score Points (Points card style) */}
             <div className="points-card-gradient p-6 rounded-2xl flex flex-col justify-between transform hover:scale-[1.02] transition-all duration-300 shadow-md text-left">
               <div>
                 <span className="text-[10px] font-bold text-white/90 uppercase tracking-wider block">Accumulated Eco Score</span>

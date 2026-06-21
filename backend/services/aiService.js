@@ -42,6 +42,11 @@ Analyze this user's carbon and water footprint data:
 ${logDetails}
 
 Analyze the footprint, identify the primary emission source, compare it against their daily goal (${carbonGoal} kg CO2), and supply customized, actionable suggestions.
+Ensure your recommendations are proportional, realistic, and data-driven:
+- Never suggest AC reductions if AC hours are 0.
+- Never suggest car commuting reductions or carpooling if car mileage is 0.
+- Set the personalized weekly goal dynamically based on the highest contributor category. For example: if Electricity is 80% of footprint, suggest "Reduce electricity by 10% for an expected reduction of X kg/day".
+
 Provide a JSON response matching the following schema. Do NOT include markdown code blocks or any text other than the JSON object itself:
 {
   "highestEmissionSource": "Highest contributor (e.g., Transport, Electricity, Water, Diet)",
@@ -51,6 +56,13 @@ Provide a JSON response matching the following schema. Do NOT include markdown c
   "estimatedCarbonSavings": "Estimated savings per week if actions followed (e.g., 10.5 kg CO2)",
   "priorityAction": "Single most important and immediate action to take",
   "sustainabilityScore": 75,
+  "sustainabilityGrade": "Grade letter based on total emissions: A+ for <= 3 kg CO2/day, A for 3-5 kg CO2/day, B for 5-8 kg CO2/day, C for 8-12 kg CO2/day, D for >12 kg CO2/day",
+  "gradeReason": "Summary of reasons behind this grade",
+  "personalizedWeeklyGoal": "Custom goal generated specifically from the highest contributor category (e.g., Reduce electricity by 10% for an expected reduction of X kg/day)",
+  "whatIfAnalysis": [
+    "Scenario 1: e.g. If you reduce electricity usage by 20%, your footprint could decrease by 1.6 kg CO2/day.",
+    "Scenario 2: e.g. If you reduce AC usage by 2 hours/day, you could save 3.0 kg CO2/day."
+  ],
   "keyObservation": "Text summarizing current footprint relative to user goals.",
   "mainEmissionSource": "Category (e.g., Transportation, Air Conditioning)",
   "recommendedActions": ["Action 1", "Action 2", "Action 3"],
@@ -104,6 +116,31 @@ const getMockAISuggestions = (currentLog, carbonGoal) => {
   let estimatedCarbonSavings = "5.5 kg CO₂ per week";
   let priorityAction = "Reduce AC runtime by 2 hours.";
   let sustainabilityScore = 75;
+
+  let sustainabilityGrade = 'B';
+  let gradeReason = '';
+  if (total <= 3.0) {
+    sustainabilityGrade = 'A+';
+    gradeReason = `Your daily footprint is Excellent (under 3.0 kg CO₂/day). Grade is A+ based on: A+ <= 3.0, A 3-5, B 5-8, C 8-12, D >12.`;
+  } else if (total <= 5.0) {
+    sustainabilityGrade = 'A';
+    gradeReason = `Your daily footprint is Great (between 3.0 and 5.0 kg CO₂/day). Grade is A based on: A+ <= 3.0, A 3-5, B 5-8, C 8-12, D >12.`;
+  } else if (total <= 8.0) {
+    sustainabilityGrade = 'B';
+    gradeReason = `Your daily footprint is Moderate (between 5.0 and 8.0 kg CO₂/day). Grade is B based on: A+ <= 3.0, A 3-5, B 5-8, C 8-12, D >12.`;
+  } else if (total <= 12.0) {
+    sustainabilityGrade = 'C';
+    gradeReason = `Your daily footprint is Elevated (between 8.0 and 12.0 kg CO₂/day). Grade is C based on: A+ <= 3.0, A 3-5, B 5-8, C 8-12, D >12.`;
+  } else {
+    sustainabilityGrade = 'D';
+    gradeReason = `Your daily footprint is High (exceeding 12.0 kg CO₂/day). Grade is D based on: A+ <= 3.0, A 3-5, B 5-8, C 8-12, D >12.`;
+  }
+
+  let personalizedWeeklyGoal = "Reduce daily emissions by 10% next week.";
+  let whatIfAnalysis = [
+    "If you reduce electricity usage by 20%, your footprint could decrease by 1.6 kg CO₂/day.",
+    "If you run AC 2 hours less per day, you could save 3.0 kg CO₂/day."
+  ];
 
   if (currentLog) {
     // Calculate actual contributions
@@ -166,10 +203,24 @@ const getMockAISuggestions = (currentLog, carbonGoal) => {
       projection = hasCar 
         ? `If you continue driving solo, your weekly travel emissions will be ${(currentLog.transportEmission * 7).toFixed(1)} kg. Cycling or transit options could lower this to ${((currentLog.transportEmission * 7) * 0.4).toFixed(1)} kg.`
         : `By keeping car travel at zero and walking/cycling for short trips, you can maintain your low travel emissions of ${(currentLog.transportEmission * 7).toFixed(1)} kg CO₂ per week.`;
+
+      // Set personalized weekly goal from highest contributor
+      personalizedWeeklyGoal = hasCar 
+        ? `Reduce car mileage by 15% for an expected reduction of ${(currentLog.transportEmission * 0.15).toFixed(2)} kg CO₂/day.`
+        : `Walk or cycle for short transit trips for an expected reduction of ${(currentLog.transportEmission * 0.20).toFixed(2)} kg CO₂/day.`;
+
+      whatIfAnalysis = hasCar ? [
+        `If you walk or bike for short trips under 3 km instead of driving, you could save ${((currentLog.carKm) * 0.21 * 0.5).toFixed(2)} kg CO₂/day.`,
+        `If you switch to public transit (bus) for half of your commutes, your transport emissions will decrease by ${((currentLog.carKm) * (0.21 - 0.08) * 0.5).toFixed(2)} kg CO₂/day.`
+      ] : [
+        `If you walk or cycle for all errands under 3 km, you will save up to ${(currentLog.transportEmission * 0.30).toFixed(2)} kg CO₂/day.`,
+        `If you carpool instead of taking solo transit when available, you can save ${((currentLog.busKm) * 0.08 * 0.2).toFixed(2)} kg CO₂/day.`
+      ];
+
     } else if (highestEmissionSource === 'Electricity') {
-      const hasAc = (currentLog.acHours || 0) >= 2;
+      const hasAc = (currentLog.acHours || 0) > 0;
       const currentKwh = currentLog.electricityKwh || 0;
-      const targetKwh = Math.round(currentKwh * 0.8); // 20% reduction
+      const targetKwh = Math.round(currentKwh * 0.9); // 10% reduction
 
       recommendedActions = hasAc ? [
         `Your electricity and AC emissions represent your highest impact category (${currentLog.electricityEmission} kg CO₂). Consider turning off your AC 1-2 hours earlier each day.`,
@@ -185,7 +236,7 @@ const getMockAISuggestions = (currentLog, carbonGoal) => {
         "Turn off the air conditioning 1 hour earlier than usual.",
         "Run only full loads in your washing machine or dishwasher."
       ] : [
-        "Unplug chargers and standby appliances when not in use.",
+        "Unplug standby appliances when not in use.",
         "Use natural lighting for at least 2 hours today.",
         "Run only full loads in your washing machine or dishwasher."
       ];
@@ -195,7 +246,19 @@ const getMockAISuggestions = (currentLog, carbonGoal) => {
       priorityAction = hasAc 
         ? "Switch off standby appliances and turn off AC 1 hour earlier." 
         : "Unplug standby devices and switch to natural window light for 2 hours today.";
-      projection = `At your current rate, household appliances will emit ${(currentLog.electricityEmission * 30).toFixed(0)} kg CO₂ this month. Implementing a 20% power reduction could save around ${(currentLog.electricityEmission * 30 * 0.2).toFixed(0)} kg CO₂.`;
+      projection = `At your current rate, household appliances will emit ${(currentLog.electricityEmission * 30).toFixed(0)} kg CO₂ this month. Implementing a 10% power reduction could save around ${(currentLog.electricityEmission * 30 * 0.1).toFixed(0)} kg CO₂.`;
+
+      // Set personalized weekly goal from highest contributor
+      personalizedWeeklyGoal = `Reduce household electricity by 10% for an expected reduction of ${(currentLog.electricityEmission * 0.10).toFixed(2)} kg CO₂/day.`;
+
+      whatIfAnalysis = hasAc ? [
+        `If you reduce electricity usage by 20%, your daily footprint will decrease by ${(currentLog.electricityKwh * 0.82 * 0.20).toFixed(2)} kg CO₂/day.`,
+        `If you run the AC 2 hours less per day, you will save ${(2.0 * 1.5).toFixed(2)} kg CO₂/day.`
+      ] : [
+        `If you reduce electricity usage by 20%, your daily footprint will decrease by ${(currentLog.electricityKwh * 0.82 * 0.20).toFixed(2)} kg CO₂/day.`,
+        `If you rely on window daylight for 3 hours instead of electric lighting, you will save up to ${(0.5 * 0.82).toFixed(2)} kg CO₂/day.`
+      ];
+
     } else if (highestEmissionSource === 'Water') {
       recommendedActions = [
         "Shorten your shower times: cutting water usage by 20 liters saves pump energy.",
@@ -212,6 +275,15 @@ const getMockAISuggestions = (currentLog, carbonGoal) => {
       weeklyReductionTarget = "Reduce domestic water consumption by 150 Liters";
       priorityAction = "Limit showers to 5 minutes and avoid letting the tap run.";
       projection = "Reducing hot water usage and municipal pump energy can bring your utilities footprint down by 20%.";
+
+      // Set personalized weekly goal from highest contributor
+      personalizedWeeklyGoal = `Reduce domestic water usage by 15% for an expected reduction of ${(currentLog.waterEmission * 0.15).toFixed(4)} kg CO₂/day.`;
+
+      whatIfAnalysis = [
+        `If you limit shower times to strictly 5 minutes, you could save up to 25 Liters of water (${(25 * 0.0003).toFixed(4)} kg CO₂/day).`,
+        `If you repair minor pipe leaks, household water usage will drop by 10% (${((currentLog.waterLiters || 100) * 0.1 * 0.0003).toFixed(4)} kg CO₂/day).`
+      ];
+
     } else {
       recommendedActions = [
         "Transitioning to a plant-based meal just 2 days a week drastically cuts dietary emissions.",
@@ -228,6 +300,14 @@ const getMockAISuggestions = (currentLog, carbonGoal) => {
       weeklyReductionTarget = "Lower diet footprint by adopting plant-based meals 2 days a week";
       priorityAction = "Adopt a fully vegetarian or vegan meal plan for tomorrow.";
       projection = "Your diet accounts for a solid portion of baseline emissions. Minor habit changes can bring your daily average closer to a low-impact score of 3.0 kg.";
+
+      // Set personalized weekly goal from highest contributor
+      personalizedWeeklyGoal = `Adopt vegetarian meals 3 days a week for an expected reduction of ${((3/7) * (currentLog.foodEmission * 0.5)).toFixed(2)} kg CO₂/day.`;
+
+      whatIfAnalysis = [
+        `If you switch from a Non-Vegetarian diet to a Vegetarian diet today, your diet emissions will decrease by 1.50 kg CO₂/day.`,
+        `If you switch from a Vegetarian diet to a Vegan diet, your daily emissions will drop by 0.70 kg CO₂/day.`
+      ];
     }
   } else {
     keyObservation = "You haven't logged any data for today. Please input your daily activities in the Carbon Calculator to receive detailed AI coaching.";
@@ -259,6 +339,10 @@ const getMockAISuggestions = (currentLog, carbonGoal) => {
     weeklyReductionTarget,
     estimatedCarbonSavings,
     priorityAction,
-    sustainabilityScore
+    sustainabilityScore,
+    sustainabilityGrade,
+    gradeReason,
+    personalizedWeeklyGoal,
+    whatIfAnalysis
   };
 };
