@@ -293,3 +293,11 @@ node tests/verify.js
 2. **IoT Smart Meter Integration**: Connect directly with home smart meters for real-time household electricity logging.
 3. **Global Team challenges**: Create custom community groups and participate in team-based carbon reduction tournaments.
 4. **Verified Offset Marketplace**: Integrate with verified offset registries to let users buy carbon credits using earned eco points.
+
+---
+
+## Project attribution
+
+[![Maintainer](https://img.shields.io/badge/Maintainer-Anushka%20Pise-blue)](https://github.com/anushka326)
+
+Canonical repository: [anushka326/CarbonWise-AI](https://github.com/anushka326/CarbonWise-AI). See [copyright and attribution](COPYRIGHT.md) for ownership scope and contributor credits.
